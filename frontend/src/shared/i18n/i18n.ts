@@ -35,7 +35,7 @@ export async function changeLocale(locale: string): Promise<void> {
 }
 
 export const t = (key: keyof typeof ja, options?: Record<string, string | number>) =>
-  String(i18next.t(key, options));
+  String(options === undefined ? i18next.t(key) : i18next.t(key, options));
 export const currentLocale = () => i18next.language;
 
 export const startupErrorMessage = `${ja.startupError} / ${en.startupError}`;
