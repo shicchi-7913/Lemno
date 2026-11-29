@@ -21,6 +21,13 @@
       "groupName": "npm non-major dependencies"
     },
     {
+      "matchManagers": ["cargo", "npm"],
+      "matchPackageNames": ["tauri", "tauri-build", "tauri-plugin-*", "@tauri-apps/**"],
+      "groupName": "Tauri dependencies",
+      "groupSlug": "tauri-dependencies",
+      "separateMajorMinor": false
+    },
+    {
       "matchDepNames": ["node"],
       "groupName": "Node.js"
     },
