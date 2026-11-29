@@ -40,13 +40,14 @@ describe('learning language', () => {
         }),
     );
 
-    const change = changeLearningLanguage('ja');
+    const change = changeLearningLanguage('yue');
     await vi.waitFor(() => expect(storage.save).toHaveBeenCalled());
     expect(getLearningLanguage()).toBe('en');
     finish();
     await change;
-    expect(getLearningLanguage()).toBe('ja');
-    expect(storage.set).toHaveBeenCalledWith('language', 'ja');
+    expect(getLearningLanguage()).toBe('yue');
+    expect(storage.set).toHaveBeenCalledWith('languages', ['en', 'yue']);
+    expect(storage.set).toHaveBeenCalledWith('language', 'yue');
   });
 
   it('keeps the previous learning language when persistence fails and allows retrying', async () => {

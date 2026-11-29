@@ -135,6 +135,14 @@ fn protocol_round_trip_follows_selected_language_without_reconnecting() {
                 .is_error,
             Some(false)
         );
+        database.select_language("yue");
+        let new_language = call(&client, "record_conversation", record_args("cantonese")).await;
+        assert_eq!(new_language.is_error, Some(false));
+        assert!(
+            conversations
+                .conversation("default-yue", "cantonese")
+                .is_ok()
+        );
         database.select_language("en");
         assert_eq!(
             call(&client, "record_conversation", record.clone())

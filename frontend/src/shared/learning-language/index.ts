@@ -2,50 +2,62 @@ import { isTauri } from '@tauri-apps/api/core';
 import { load } from '@tauri-apps/plugin-store';
 import { useSyncExternalStore } from 'react';
 
-export const learningLanguages = [
-  { code: 'en', flag: '🇺🇸', title: 'learnEnglish', name: 'targetEnglish' },
-  { code: 'ja', flag: '🇯🇵', title: 'learnJapanese', name: 'languageJapanese' },
-] as const;
+import { isLearningLanguage } from './catalog';
 
-type LearningLanguage = (typeof learningLanguages)[number]['code'];
+export { languageCodes, languageName } from './catalog';
 
 let settings: Awaited<ReturnType<typeof load>> | undefined;
-let snapshot: { language: LearningLanguage; saving: boolean } = { language: 'en', saving: false };
+let snapshot = { language: 'en', languages: ['en'], saving: false };
 const listeners = new Set<() => void>();
 
-function publish(language: LearningLanguage, saving: boolean) {
-  snapshot = { language, saving };
+function publish(language: string, saving: boolean, languages = snapshot.languages) {
+  snapshot = { language, languages, saving };
   listeners.forEach((listener) => listener());
 }
 
 export async function initLearningLanguage(): Promise<void> {
   let saved: unknown;
+  let languages: unknown;
   if (isTauri()) {
     settings = await load('learning-language.json', {
       defaults: { language: 'en' },
       autoSave: false,
     });
+    languages = await settings.get('languages');
     saved = await settings.get('language');
   } else {
-    saved = localStorage.getItem('lemno.learningLanguage');
+    const value = localStorage.getItem('lemno.learningLanguage');
+    if (value?.startsWith('{')) {
+      try {
+        ({ language: saved, languages } = JSON.parse(value));
+      } catch {
+        // Recover the default selection if the local setting is damaged.
+      }
+    } else {
+      saved = value;
+    }
   }
-  publish(saved === 'ja' ? 'ja' : 'en', false);
+  const language = isLearningLanguage(saved) ? saved : 'en';
+  const added = Array.isArray(languages) ? languages.filter(isLearningLanguage) : [];
+  publish(language, false, [...new Set([...added, language])]);
 }
 
 export const getLearningLanguage = () => snapshot.language;
 
-export async function changeLearningLanguage(language: LearningLanguage): Promise<void> {
-  if (snapshot.saving || language === snapshot.language) return;
+export async function changeLearningLanguage(language: string): Promise<void> {
+  if (!isLearningLanguage(language) || snapshot.saving || language === snapshot.language) return;
   const previous = snapshot.language;
+  const languages = [...new Set([...snapshot.languages, language])];
   publish(previous, true);
   try {
     if (settings) {
+      await settings.set('languages', languages);
       await settings.set('language', language);
       await settings.save();
     } else {
-      localStorage.setItem('lemno.learningLanguage', language);
+      localStorage.setItem('lemno.learningLanguage', JSON.stringify({ language, languages }));
     }
-    publish(language, false);
+    publish(language, false, languages);
   } catch (error) {
     publish(previous, false);
     throw error;

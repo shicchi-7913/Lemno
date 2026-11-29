@@ -3,7 +3,7 @@ import { type SubmitEvent, useId, useRef, useState } from 'react';
 
 import { conversationApi, desktopAvailable, type Topic, type TopicInput } from '@/shared/api';
 import { useI18n } from '@/shared/i18n';
-import { useLearningLanguage } from '@/shared/learning-language';
+import { languageName, useLearningLanguage } from '@/shared/learning-language';
 import { useFormValidation } from '@/shared/model/use-form-validation';
 import { Alert } from '@/shared/ui/Alert';
 import { Button } from '@/shared/ui/Button';
@@ -79,7 +79,7 @@ export const TopicDialog = ({ mode, topic, onDismiss, onComplete }: Props) => {
   const deleting = mode === 'delete';
   const starting = mode === 'start';
   // Practice the selected learning language regardless of the display locale.
-  const targetLanguage = language === 'ja' ? 'Japanese' : 'English';
+  const targetLanguage = languageName(language, 'en');
   const prompt = `Let's practice ${targetLanguage} conversation.\nTopic: ${input.title}\nSituation: ${input.scenario}\nMy role: ${input.learnerRole}\nYour role: ${input.aiRole}\nGoal: ${input.objective}\nLevel: ${input.difficulty}\nPlease ask one question at a time. After our conversation, summarize expressions I used and new expressions to learn. When I ask you to save using MCP, use Lemno's record_conversation to save the summary in notes, your feedback in feedback (strengths, corrections with examples, and next steps), used expression IDs, and new word and phrase candidates in learnedItems. I will review your feedback, check which new expressions to register, and save my review in Lemno; do not register them directly as vocabulary.`;
 
   async function submit(event: SubmitEvent<HTMLFormElement>) {
