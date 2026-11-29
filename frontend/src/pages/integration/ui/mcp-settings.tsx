@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { desktopAvailable, mcpApi } from '@/shared/api';
 import { useI18n } from '@/shared/i18n';
-import { useLearningLanguage } from '@/shared/learning-language';
+import { languageName, useLearningLanguage } from '@/shared/learning-language';
 import { Alert } from '@/shared/ui/Alert';
 import { Button } from '@/shared/ui/Button';
 import { Heading } from '@/shared/ui/Heading';
@@ -17,7 +17,7 @@ import styles from './integration.module.scss';
 const toolName = 'record_conversation';
 
 export const McpSettings = () => {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const { language } = useLearningLanguage();
   const queryClient = useQueryClient();
   const status = useQuery({
@@ -82,7 +82,7 @@ export const McpSettings = () => {
           <span className={styles.language}>
             <Icon name="globe" size={16} />
             {t('mcpLanguage', {
-              language: t(language === 'en' ? 'targetEnglish' : 'languageJapanese'),
+              language: languageName(language, locale),
             })}
           </span>
           <Button

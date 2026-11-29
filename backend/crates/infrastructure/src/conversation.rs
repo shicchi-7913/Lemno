@@ -5,7 +5,7 @@ use lemno_domain::{
 use rusqlite::{Connection, OptionalExtension, params};
 use uuid::Uuid;
 
-use crate::{SqliteVocabularyRepository, create_vocabulary_in, storage};
+use crate::{SqliteVocabularyRepository, create_vocabulary_in, ensure_learning_profile, storage};
 
 const TOPIC_SELECT: &str = "SELECT id, category, title, scenario, learner_role, ai_role, objective, difficulty FROM topics";
 const SESSION_SELECT: &str = "SELECT id, title, ai, duration_minutes, notes, occurred_at, reviewed_at FROM conversation_sessions";
@@ -162,6 +162,7 @@ impl ConversationRepository for SqliteVocabularyRepository {
             ).map_err(storage)?;
             id.to_owned()
         } else {
+            ensure_learning_profile(&tx, profile_id)?;
             let id = Uuid::new_v4().to_string();
             tx.execute(
                 "INSERT INTO topics (category, title, scenario, learner_role, ai_role, objective,
@@ -242,6 +243,7 @@ impl ConversationRepository for SqliteVocabularyRepository {
         if exists {
             return get_session(&tx, profile_id, &input.id);
         }
+        ensure_learning_profile(&tx, profile_id)?;
         let title = input
             .topic_id
             .as_deref()

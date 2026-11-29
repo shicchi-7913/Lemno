@@ -6,7 +6,7 @@ use std::{
 };
 
 use lemno_application::ConversationService;
-use lemno_domain::{ConversationInput, DEFAULT_PROFILE_ID, Error};
+use lemno_domain::{ConversationInput, DEFAULT_PROFILE_ID, Error, is_language_code};
 use lemno_infrastructure::SqliteVocabularyRepository;
 use rmcp::{
     ErrorData, RoleServer, ServerHandler,
@@ -51,28 +51,27 @@ impl LearningServer {
         })
     }
 
-    fn current_profile(&self) -> Result<&'static str, Error> {
+    fn current_profile(&self) -> Result<String, Error> {
         let source = match fs::read(&self.language_settings) {
             Ok(source) => source,
-            Err(error) if error.kind() == ErrorKind::NotFound => return Ok(DEFAULT_PROFILE_ID),
+            Err(error) if error.kind() == ErrorKind::NotFound => {
+                return Ok(DEFAULT_PROFILE_ID.into());
+            }
             Err(error) => return Err(Error::Storage(error.to_string())),
         };
         let settings: serde_json::Map<String, Value> =
             serde_json::from_slice(&source).map_err(|error| Error::Storage(error.to_string()))?;
-        // Match the desktop's saved-language handling, including its English default.
-        Ok(
-            if settings.get("language").and_then(Value::as_str) == Some("ja") {
-                "default-ja"
-            } else {
-                DEFAULT_PROFILE_ID
-            },
-        )
+        match settings.get("language").and_then(Value::as_str) {
+            Some(code) if is_language_code(code) => Ok(format!("default-{code}")),
+            None => Ok(DEFAULT_PROFILE_ID.into()),
+            Some(_) => Err(Error::Validation("language")),
+        }
     }
 
     fn execute(&self, args: Value) -> Result<Value, Error> {
         let profile = self.current_profile()?;
         let args: Input<ConversationInput> = arguments(args)?;
-        result(self.conversations.record(profile, args.input)?)
+        result(self.conversations.record(&profile, args.input)?)
     }
 
     pub fn tools() -> Vec<Tool> {

@@ -62,6 +62,22 @@ fn get(
         .ok_or(Error::NotFound)
 }
 
+fn ensure_learning_profile(connection: &Connection, profile_id: &str) -> Result<(), Error> {
+    if let Some(code) = profile_id
+        .strip_prefix("default-")
+        .filter(|code| lemno_domain::is_language_code(code))
+    {
+        connection
+            .execute(
+                "INSERT INTO learning_profiles (id, target_language_tag) VALUES (?1, ?2)
+                 ON CONFLICT(id) DO NOTHING",
+                params![profile_id, code],
+            )
+            .map_err(storage)?;
+    }
+    Ok(())
+}
+
 fn create_vocabulary_in(
     connection: &Connection,
     profile_id: &str,
@@ -162,6 +178,7 @@ impl VocabularyRepository for SqliteVocabularyRepository {
     fn create(&self, profile_id: &str, input: &VocabularyInput) -> Result<Vocabulary, Error> {
         let mut connection = self.connection.lock().map_err(storage)?;
         let tx = connection.transaction().map_err(storage)?;
+        ensure_learning_profile(&tx, profile_id)?;
         let item = create_vocabulary_in(&tx, profile_id, input)?;
         tx.commit().map_err(storage)?;
         Ok(item)

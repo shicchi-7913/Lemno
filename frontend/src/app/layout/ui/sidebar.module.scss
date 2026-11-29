@@ -54,8 +54,9 @@
   display: none;
 }
 
-.profileFlag {
-  font-size: var(--font-size-xl);
+.profileList {
+  max-height: min(42vh, 320px);
+  overflow-y: auto;
 }
 
 .profileCard strong {
@@ -205,12 +206,23 @@
   }
 
   .brand > div,
-  .profileSwitcher,
+  .profileCard strong,
+  .profileChevron,
   .navLabel,
   .navItem span,
   .sidebarBottom,
   .exploreLabel ~ .navItem {
     display: none;
+  }
+
+  .profileCard {
+    justify-content: center;
+  }
+
+  .profileMenu {
+    position: fixed;
+    inset: auto auto auto space(2.5);
+    width: min(260px, 90vw);
   }
 
   .brandSymbol {

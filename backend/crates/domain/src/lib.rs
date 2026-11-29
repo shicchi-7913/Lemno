@@ -5,6 +5,10 @@ pub use conversation::*;
 
 pub const DEFAULT_PROFILE_ID: &str = "default-en";
 
+pub fn is_language_code(code: &str) -> bool {
+    (2..=3).contains(&code.len()) && code.bytes().all(|byte| byte.is_ascii_lowercase())
+}
+
 #[derive(Debug, Clone, Copy, Default, Deserialize, Serialize)]
 #[serde(rename_all = "lowercase")]
 pub enum StudyKind {
