@@ -2,7 +2,7 @@
   "name": "lemno",
   "private": true,
   "version": "0.2.0",
-  "packageManager": "pnpm@12.23.0",
+  "packageManager": "pnpm@12.28.0",
   "type": "module",
   "devEngines": {
     "runtime": {
